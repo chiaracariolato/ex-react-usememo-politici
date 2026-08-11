@@ -1,120 +1,72 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import heroImg from './assets/hero.png'
+import { useState, useEffect, memo } from 'react'
 import './App.css'
 
 function App() {
-  const [count, setCount] = useState(0)
+
+  const [politici, setPolitici] = useState([]);
+  const [search, setSearch] = useState("");
+
+  const loadPolitici = async () => {
+    const res = await fetch('http://localhost:3333/politicians')
+    const data = await res.json();
+    setPolitici(data);
+  }
+
+  useEffect(() => {
+    loadPolitici()
+  }, [])
+
+  const politiciFiltrato = politici.filter((politico) => {
+    return (
+      politico.name.toLowerCase().includes(search.toLowerCase()) ||
+      politico.biography.toLowerCase().includes(search.toLowerCase())
+    );
+  });
+
+  const Card = memo(({ politico }) => {
+    console.log(politico.name)
+
+    return (
+      <div className="card mx-2 py-2" style={{ width: "18rem" }}>
+        <img class="card-img-top" src={politico.image} alt={politico.name} />
+        <div className="card-body">
+          <h5 className="card-title">{politico.name}</h5>
+          <p className="card-text">{politico.biography}</p>
+        </div>
+        <ul className="list-group list-group-flush">
+          <li className="list-group-item">{politico.position}</li>
+        </ul>
+      </div>
+    )
+  })
+
 
   return (
     <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+      <h1>Politici</h1>
 
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
+      <div className="mb-3 row">
+        <div className="col-6">
+          <input type="text"
+            className="form-control"
+            placeholder="Cerca politico"
+            value={search}
+            onChange={e => setSearch(e.target.value)} />
         </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+      </div>
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
+      <h2>Card politici</h2>
+      <div className="card-list container m-3">
+        <div className="row justify-content-center g-3">
+          {politiciFiltrato.map((politico) => (
+            <Card
+              key={politico.id}
+              politico={politico}
+            />
+          ))}
+        </div>
+      </div>
+
     </>
   )
 }
