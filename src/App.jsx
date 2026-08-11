@@ -1,10 +1,11 @@
-import { useState, useEffect, memo } from 'react'
+import { useState, useEffect, memo, useMemo } from 'react'
 import './App.css'
 
 function App() {
 
   const [politici, setPolitici] = useState([]);
   const [search, setSearch] = useState("");
+  const [selectedPosition, setSelectedPosition] = useState("");
 
   const loadPolitici = async () => {
     const res = await fetch('http://localhost:3333/politicians')
@@ -16,15 +17,35 @@ function App() {
     loadPolitici()
   }, [])
 
-  const politiciFiltrato = politici.filter((politico) => {
-    return (
-      politico.name.toLowerCase().includes(search.toLowerCase()) ||
-      politico.biography.toLowerCase().includes(search.toLowerCase())
-    );
-  });
+  const posizioniPolitiche = useMemo(() => {
+    const posizioniUniche = [];
+
+    politici.forEach((politico) => {
+      if (!posizioniUniche.includes(politico.position)) {
+        posizioniUniche.push(politico.position);
+      }
+    });
+
+    return posizioniUniche;
+  }, [politici]);
+
+  const politiciFiltrato = useMemo(() => {
+    return politici.filter((politico) => {
+      return (
+        (
+          politico.name.toLowerCase().includes(search.toLowerCase()) ||
+          politico.biography.toLowerCase().includes(search.toLowerCase())
+        ) &&
+        (
+          politico.position === selectedPosition ||
+          selectedPosition === 'Filtra per posizione'
+        )
+      );
+    });
+  }, [politici, search, selectedPosition]);
 
   const Card = memo(({ politico }) => {
-    console.log(politico.name)
+    console.log("card")
 
     return (
       <div className="card mx-2 py-2" style={{ width: "18rem" }}>
@@ -54,6 +75,15 @@ function App() {
             onChange={e => setSearch(e.target.value)} />
         </div>
       </div>
+
+      <select
+        value={selectedPosition}
+        onChange={e => setSelectedPosition(e.target.value)}>
+        <option>Filtra per posizione</option>
+        {posizioniPolitiche.map((posizione, i) => (
+          <option key={i} value={posizione}>{posizione}</option>
+        ))}
+      </select>
 
       <h2>Card politici</h2>
       <div className="card-list container m-3">
